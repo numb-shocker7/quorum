@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>quorum · Raft consensus, made visible</title>
+<link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>quorum</h1>
+      <p>Raft leader election and log replication in plain JavaScript. Deterministic simulation, injectable crashes and partitions, and three safety properties checked after every single tick.</p>
+    </div>
+    <div class="badges">
+      <span class="badge" id="badge-term">term 0</span>
+      <span class="badge" id="badge-leader">no leader</span>
+      <span class="badge ok" id="badge-violations">0 violations</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <canvas id="stage" width="780" height="540" aria-label="cluster topology"></canvas>
+      <div class="stage-legend">
+        <span><i class="dot leader"></i>leader</span>
+        <span><i class="dot candidate"></i>candidate</span>
+        <span><i class="dot follower"></i>follower</span>
+        <span><i class="dot vote"></i>vote request</span>
+        <span><i class="dot append"></i>append</span>
+        <span><i class="dot cut"></i>cut link</span>
+      </div>
+      <p class="hint">Click a node to crash or restart it. Click a link to cut or heal it.</p>
+    </section>
+
+    <aside class="panel">
+      <div class="controls">
+        <button id="play" class="primary" type="button">Pause</button>
+        <button id="step" type="button">Step</button>
+        <button id="reset" type="button">Reset</button>
+        <label class="speed">speed
+          <input id="speed" type="range" min="1" max="30" value="8" />
+          <output id="speed-out">8×</output>
+        </label>
+      </div>
+
+      <form id="propose-form" class="propose">
+        <input id="command" type="text" placeholder="append a command to the log" autocomplete="off" />
+        <button type="submit">Propose</button>
+      </form>
+
+      <div class="scenarios">
+        <button type="button" data-scenario="isolate-leader">isolate leader</button>
+        <button type="button" data-scenario="split">split 3 / 2</button>
+        <button type="button" data-scenario="heal">heal all</button>
+        <button type="button" data-scenario="chaos">chaos</button>
+      </div>
+
+      <section>
+        <h2>committed log <span id="commit-count">0</span></h2>
+        <ol id="log" class="log"></ol>
+      </section>
+
+      <section>
+        <h2>events</h2>
+        <ul id="events" class="events"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <p>Every node keeps <code>currentTerm</code>, <code>votedFor</code> and its log; leaders replicate with <code>AppendEntries</code>, followers truncate conflicting suffixes, and an entry only commits once a majority stores it and it belongs to the leader's own term. The checker runs election safety, log matching and state-machine safety after each tick, so a bug shows up as a red violation instead of a wrong answer.</p>
+  </footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
